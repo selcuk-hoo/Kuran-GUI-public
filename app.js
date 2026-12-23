@@ -1135,8 +1135,9 @@ const BAB_KALIPLARI = {
  *
  * 1. Kur'an'daki kelimelerin ne kadarı tanıdık? Çevirdiğin ayetlerde
  *    GÖRDÜĞÜN kökler, metindeki köklü kelimelerin yüzde kaçını
- *    karşılıyor. Hata kaydına BAKMAZ: kayıt düşmek bu sayıyı düşürseydi
- *    hiç kayıt düşmemek ödüllendirilmiş olurdu.
+ *    karşılıyor. Yanlış çevirdiklerin de görülmüş sayılır; tek istisna
+ *    "Kelimeyi hiç bilmiyordum" dediğin kökler (bkz. bilinmeyenKokler),
+ *    yoksa sayı kendi kaydınla çelişirdi.
  * 2. Çevirirken ne sıklıkta yanılıyorsun? 100 kelimede hata kaydı.
  *
  * İkisi de KELİME sayar, ayet değil. Önceki sürüm "bütün kökleri
@@ -1152,6 +1153,37 @@ const BAB_KALIPLARI = {
  * Toplam 50.269: iki kök taşıyan tek kelime (20:94 يَبْنَؤُمَّ) her
  * kökünde bir kez sayılıyor.
  */
+/* "Kelimeyi hiç bilmiyordum" denen kökler görülmüş olsa da tanıdık
+   sayılmaz. Kök başına EN SON kanıt belirler: o kayıttan sonra kökün
+   herhangi bir kartında "biliyordum" demek kökü geri getirir, yeni bir
+   "bilmiyordum" kaydı ya da sonraki "bilemedim/zorlandım" yine düşürür.
+   "Bu kartı çıkar" denmiş kayıt öğrenilmiş sayılır. */
+async function bilinmeyenKokler(hatalar) {
+  const bilmiyordum = new Map();   // kök -> son "bilmiyordum" kaydının tarihi
+  const hataKokleri = new Map();   // hata id -> kökler
+  for (const h of hatalar) {
+    if (h.kelime_sira == null || h.kategori === "meal_farki") continue;
+    const { kok } = await kelimeMorfolojisi(h.sure, h.ayet, h.kelime_sira);
+    if (!kok) continue;
+    const kokler = kok.split("·");
+    hataKokleri.set(h.id, kokler);
+    if (h.kategori !== "kok_bilmiyorum" || h.kart_disi) continue;
+    for (const k of kokler) {
+      if (!bilmiyordum.has(k) || h.tarih > bilmiyordum.get(k)) bilmiyordum.set(k, h.tarih);
+    }
+  }
+  const sonKart = new Map();       // kök -> en son kart sonucu
+  for (const g of await kayit.hepsi("kart_gecmisi")) {
+    for (const k of hataKokleri.get(g.hata_id) || []) {
+      if (!sonKart.has(k) || g.tarih >= sonKart.get(k).tarih) sonKart.set(k, g);
+    }
+  }
+  return new Set(Array.from(bilmiyordum.keys()).filter((k) => {
+    const g = sonKart.get(k);
+    return !(g && g.tarih >= bilmiyordum.get(k) && g.sonuc === "biliyordum");
+  }));
+}
+
 async function skorHesapla() {
   const ceviriler = await kayit.hepsi("ceviri");
   if (!ceviriler.length) return null;
@@ -1168,16 +1200,20 @@ async function skorHesapla() {
     });
   }
 
-  let tanidik = 0, toplam = 0;
+  const hatalar = await kayit.hepsi("hata");
+  const bilinmeyen = await bilinmeyenKokler(hatalar);
+  let tanidik = 0, toplam = 0, dusen = 0;
   for (const kok in frekans) {
     toplam += frekans[kok];
-    if (gorulen.has(kok)) tanidik += frekans[kok];
+    if (!gorulen.has(kok)) continue;
+    if (bilinmeyen.has(kok)) dusen++;
+    else tanidik += frekans[kok];
   }
   return {
-    tanidik, toplam,
+    tanidik, toplam, dusen,
     kok: gorulen.size, kokToplam: Object.keys(frekans).length,
     ayet: ayetler.size,
-    siklik: await hataSikligi(ceviriler, await kayit.hepsi("hata")),
+    siklik: await hataSikligi(ceviriler, hatalar),
   };
 }
 
@@ -1224,6 +1260,9 @@ async function skorGoster() {
       "%" + ondalikli((100 * skor.tanidik) / skor.toplam);
     el("skor-tanidik-adet").textContent =
       `${sayi(skor.toplam)} kelimenin ${sayi(skor.tanidik)} tanesi`;
+
+    el("skor-dusen").textContent =
+      skor.dusen ? ` Şu an ${skor.dusen} kök bu yüzden dışarıda.` : "";
 
     el("skor-hata").textContent = ondalikli(skor.siklik.yuzKelimede);
     el("skor-hata-adet").textContent =

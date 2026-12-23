@@ -439,10 +439,24 @@ ayette değil, kitabın her yerinde karşına çıkar. Program hepsini sayar:
 kökü olan 50.269 kelimenin 38.182 tanesi. Yani **%76**.
 
 "Tanıdık" burada **görmüş olmak** demek. Bir ayeti çevirdiğinde içindeki
-bütün kökler tanıdık sayılır, yanlış çevirdiklerin de. Bu yüzden arka
-arkaya hatalı çeviriler yapsan bile bu sayı yükselir. Hatalarını
-"Çevirirken ne sıklıkta yanılıyorsun?" sorusunun altındaki sayı
-gösterir.
+kökler tanıdık sayılır, yanlış çevirdiklerin de. Bu yüzden arka arkaya
+hatalı çeviriler yapsan bile bu sayı yükselir. Hatalarını "Çevirirken ne
+sıklıkta yanılıyorsun?" sorusunun altındaki sayı gösterir.
+
+**Tek istisna: `Kelimeyi hiç bilmiyordum`.** Bir kelimeye bu kategoride
+hata kaydı düşersen kökü tanıdık sayılmaz; kendin "bilmiyordum" demişken
+tanıdık saymak çelişki olurdu. Kök şu durumlarda geri gelir:
+
+- o kökün bir kartında **"biliyordum"** dersen (bölüm 7),
+- ya da kartı **"Bu kartı çıkar"** ile kaldırırsan.
+
+Sonradan yine "bilemedim" ya da "zorlandım" dersen, veya aynı kök için
+yeni bir "bilmiyordum" kaydı düşersen kök tekrar dışarıda kalır. Kaç
+kökün bu yüzden sayılmadığı skor kutusunda yazar.
+
+Kart sonuçları yedek dosyasına girmez. Kayıtlarını başka bir cihaza
+aktarırsan "biliyordum" dediklerin unutulur, o kökler yeniden dışarıda
+görünür.
 
 Başta çok hızlı yükselir, sonra yavaşlar:
 
@@ -477,8 +491,9 @@ dosyasının başındaki "100 kelimede hata" da aynı sayıdır.
 Azalması iyiye işarettir, ama dikkat: program çevirinin doğru olup
 olmadığını bilmez, yalnızca **senin kaydettiklerini** sayar. Kayıt
 düşmeyi bırakırsan bu sayı da düşer, üstelik hiçbir şey öğrenmemiş
-olursun. İki sayının birbirine karıştırılmaması da bundan: hata kaydı
-düşmek, tanıdık kelime oranını asla düşürmez.
+olursun. İki sayının ayrı durması da bundan: tanıdık kelime oranını
+yalnızca "hiç bilmiyordum" kayıtların etkiler, öbür hata kategorileri
+etkilemez.
 
 ### Neden ayet değil de kelime sayılıyor?
 

@@ -578,6 +578,23 @@ async function ayetinKelimeSayisi(sure, ayet) {
   return a ? new Set(a.p.filter((p) => p[0] === 1).map((p) => p[2])).size : null;
 }
 
+// Ayet başına hata yanıltıcı — ayet uzunluğu 1 kelimeden 128'e kadar
+// değişiyor. 100 kelimede hata, uzunluktan bağımsız karşılaştırılabilir.
+// kuran-calisma.md özeti ve Skor kutusu aynı sayıyı göstersin diye tek
+// yerde. Hata kaydı çevirisi olmayan bir ayete de düşülebiliyor; o
+// ayetin kelimeleri paydada yok, bu yüzden kaydı da sayılmaz.
+async function hataSikligi(ceviriler, hatalar) {
+  const ayetler = new Set(ceviriler.map((c) => `${c.sure}:${c.ayet}`));
+  let kelime = 0;
+  for (const anahtar of ayetler) {
+    const [sure, ayet] = anahtar.split(":").map(Number);
+    kelime += await ayetinKelimeSayisi(sure, ayet);
+  }
+  const hata = hatalar.filter((h) =>
+    h.kategori !== "meal_farki" && ayetler.has(`${h.sure}:${h.ayet}`)).length;
+  return { kelime, hata, yuzKelimede: kelime ? (100 * hata) / kelime : 0 };
+}
+
 async function kelimeMorfolojisi(sure, ayet, sira) {
   if (sira == null) return {};
   const veri = await sureYukle(sure);
@@ -635,17 +652,13 @@ async function calismaMDUret(ceviriler, hatalar) {
   const gercekHatalar = hatalar.filter((h) => h.kategori !== "meal_farki");
   const mealFarkiSayisi = hatalar.length - gercekHatalar.length;
 
-  // Ayet başına hata yanıltıcı — ayet uzunluğu 3 kelimeden 50'ye kadar
-  // değişiyor. 100 kelimede hata, uzunluktan bağımsız karşılaştırılabilir.
-  let toplamKelime = 0;
-  for (const a of ayetler) toplamKelime += await ayetinKelimeSayisi(a.sure, a.ayet);
-  const yuzKelimedeHata = toplamKelime ? (100 * gercekHatalar.length / toplamKelime).toFixed(1) : "0";
+  const siklik = await hataSikligi(ceviriler, hatalar);
 
   yaz("## Özet\n");
-  yaz(`- Çeviri kaydı: **${ceviriler.length}** (${ayetler.length} farklı ayet, ${toplamKelime} kelime)`);
+  yaz(`- Çeviri kaydı: **${ceviriler.length}** (${ayetler.length} farklı ayet, ${siklik.kelime} kelime)`);
   yaz(`- Hata kaydı: **${gercekHatalar.length}**`
     + (mealFarkiSayisi ? ` (+ ${mealFarkiSayisi} meal farkı notu — hata sayılmaz, ayrı)` : ""));
-  yaz(`- 100 kelimede hata: **${yuzKelimedeHata}**`);
+  yaz(`- 100 kelimede hata: **${siklik.yuzKelimede.toFixed(1)}**`);
   const tarihler = ceviriler.map((c) => c.tarih).sort();
   yaz(`- Tarih aralığı: ${tarihler[0].slice(0, 10)} — ${tarihler[tarihler.length - 1].slice(0, 10)}`);
 
@@ -1118,70 +1131,58 @@ const BAB_KALIPLARI = {
    orada okunmuyordu. */
 /* --- skor -----------------------------------------------------------------
  *
- * Tek bir soruya cevap veriyor: çevirisini yazdığın ayetlerde GÖRDÜĞÜN
- * kökleri bir havuz sayarsak, Kur'an'ın kaç ayeti tamamen o havuzdan
- * oluşuyor?
+ * İki ayrı soru, birbirine karışmayan iki sayı:
  *
- * Neden böyle: program senin çevirinin doğru olup olmadığını
- * denetlemiyor, elinde yalnızca SENİN işaretlediğin hatalar var. Hata
- * kayıtlarından bir başarı yüzdesi üretilseydi, hiç kayıt düşmeyen
- * kişi %100 alırdı — yani gösterge, programın kurmaya çalıştığı
- * dürüstlük alışkanlığını cezalandırırdı. Bu yüzden ana sayıya kendi
- * beyanın KARIŞMIYOR; hata kaydı düşmek skoru düşürmez.
+ * 1. Kur'an'daki kelimelerin ne kadarı tanıdık? Çevirdiğin ayetlerde
+ *    GÖRDÜĞÜN kökler, metindeki köklü kelimelerin yüzde kaçını
+ *    karşılıyor. Hata kaydına BAKMAZ: kayıt düşmek bu sayıyı düşürseydi
+ *    hiç kayıt düşmemek ödüllendirilmiş olurdu.
+ * 2. Çevirirken ne sıklıkta yanılıyorsun? 100 kelimede hata kaydı.
  *
- * Neden "tam okunabilen ayet", "bilinen kelime oranı" değil: kelime
- * oranı insanı kandırıyor. İlk 500 kök köklü kelimelerin %92'sini
- * kaplıyor ama ayetlerin ancak %59'unu; çünkü bilinmeyen kelimeler
- * ayetlere dağılmış ve tek bir bilinmeyen kelime ayetin tamamını
- * düşürüyor. Kandırmayan sayı sağdaki.
+ * İkisi de KELİME sayar, ayet değil. Önceki sürüm "bütün kökleri
+ * tanıdık AYET" oranını veriyordu ve ayet uzunluğuna göre yanlıydı:
+ * aynı havuzla (gerçek kullanım, 104 ayet / 243 kök) 1-3 kelimelik
+ * ayetlerin %31'i geçiyor, 26+ kelimelik ayetlerin %0'ı — oysa tanıdık
+ * kelime oranı her uzunlukta %52-65. Sapma hep aynı yönde olduğu için
+ * kısa ve uzun ayetler birbirini dengelemiyordu da.
  *
- * Kökü olmayan kelimeler (edat, zamir, bağlaç — metnin %35'i) bilinmiş
- * sayılıyor: kapalı ve küçük bir küme, ilk haftalarda oturuyor.
+ * Kökü olmayan kelimeler (edat, zamir, özel ad — metnin %35'i) paydada
+ * YOK. Bilinmiş sayılsalardı hiç çalışmamış biri %35'ten başlardı.
+ *
+ * Toplam 50.269: iki kök taşıyan tek kelime (20:94 يَبْنَؤُمَّ) her
+ * kökünde bir kez sayılıyor.
  */
-const KOK_SAYISI = 1651;   // Kur'an'daki farklı kök sayısı
-let ayetKokleri = null;
-
-async function ayetKokleriYukle() {
-  if (!ayetKokleri) {
-    const c = await fetch("veri/ayet-kokleri.json");
-    ayetKokleri = await c.json();
-  }
-  return ayetKokleri;
-}
-
 async function skorHesapla() {
   const ceviriler = await kayit.hepsi("ceviri");
   if (!ceviriler.length) return null;
-  const tablo = await ayetKokleriYukle();
+  const frekans = await kokFrekansYukle();
 
-  const havuz = new Set();
-  const calisilan = new Set();
-  for (const c of ceviriler) {
-    const anahtar = `${c.sure}:${c.ayet}`;
-    if (calisilan.has(anahtar)) continue;
-    calisilan.add(anahtar);
-    (tablo[anahtar] || []).forEach((k) => havuz.add(k));
+  const ayetler = new Set(ceviriler.map((c) => `${c.sure}:${c.ayet}`));
+  const gorulen = new Set();
+  for (const anahtar of ayetler) {
+    const [sure, ayet] = anahtar.split(":").map(Number);
+    const a = (await sureYukle(sure)).ayetler.find((x) => x.a === ayet);
+    if (!a) continue;
+    a.k.forEach(([kok]) => {
+      if (kok) kok.split("·").forEach((k) => gorulen.add(k));
+    });
   }
 
-  // İki sayı: hiç takılmadan okunan ayet, ve tek bir bilinmeyen kökle
-  // okunan ayet. Ayetlerin ortancası yalnızca 6 farklı kök içeriyor,
-  // yani tek bilinmeyen kelime ayetlerin çoğunu düşürmeye yetiyor;
-  // "bir kelime uzaktasın" durumunu sıfır saymak gerçeği saklıyordu.
-  let tam = 0, birEksik = 0, ikiEksik = 0, toplam = 0;
-  for (const anahtar in tablo) {
-    toplam++;
-    let eksik = 0;
-    for (const k of tablo[anahtar] || []) if (!havuz.has(k)) eksik++;
-    if (eksik === 0) tam++;
-    if (eksik <= 1) birEksik++;
-    if (eksik <= 2) ikiEksik++;
+  let tanidik = 0, toplam = 0;
+  for (const kok in frekans) {
+    toplam += frekans[kok];
+    if (gorulen.has(kok)) tanidik += frekans[kok];
   }
-  return { tam, birEksik, ikiEksik, toplam,
-           kok: havuz.size, ayet: calisilan.size };
+  return {
+    tanidik, toplam,
+    kok: gorulen.size, kokToplam: Object.keys(frekans).length,
+    ayet: ayetler.size,
+    siklik: await hataSikligi(ceviriler, await kayit.hepsi("hata")),
+  };
 }
 
-/* Kendi beyanına dayanan İKİNCİ sayı — ana sayıyla ASLA harmanlanmaz.
-   Hata kaydı düştüğün kök/kalıplar içinde, son kart sonucu "biliyordum"
+/* Kendi değerlendirmene dayanan ek satır — yukarıdaki sayılara
+   karışmaz. Hata kaydı düştüğün kök/kalıplar içinde, son kart sonucu "biliyordum"
    olanların oranı. kelimeTekrarAnahtarlari ile aynı anahtarları
    kullanır, yoksa kasem/vurgu edatı gibi köksüz kalıplar bu sayıya
    hiç girmezdi. */
@@ -1215,22 +1216,23 @@ async function skorGoster() {
   el("skor-yok").hidden = !!skor;
   el("skor-govde").hidden = !skor;
   if (skor) {
-    const yuzde = (n) => {
-      const o = (100 * n) / skor.toplam;
-      return "%" + (o < 10 ? o.toFixed(1) : Math.round(o));
-    };
-    const adet = (n) => n.toLocaleString("tr-TR") + " ayet";
+    const sayi = (n) => n.toLocaleString("tr-TR");
+    const ondalikli = (n) => n.toLocaleString("tr-TR",
+      { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-    el("skor-oran").textContent = yuzde(skor.tam);
-    el("skor-tam-adet").textContent = adet(skor.tam);
-    el("skor-ikinci-oran").textContent = yuzde(skor.birEksik);
-    el("skor-bir-adet").textContent = adet(skor.birEksik);
-    el("skor-ucuncu-oran").textContent = yuzde(skor.ikiEksik);
-    el("skor-iki-adet").textContent = adet(skor.ikiEksik);
+    el("skor-tanidik").textContent =
+      "%" + ondalikli((100 * skor.tanidik) / skor.toplam);
+    el("skor-tanidik-adet").textContent =
+      `${sayi(skor.toplam)} kelimenin ${sayi(skor.tanidik)} tanesi`;
+
+    el("skor-hata").textContent = ondalikli(skor.siklik.yuzKelimede);
+    el("skor-hata-adet").textContent =
+      `Çevirdiğin ${sayi(skor.siklik.kelime)} kelimede`
+      + ` ${sayi(skor.siklik.hata)} hata kaydın var.`;
 
     el("skor-gecmis").textContent =
       `Şimdiye kadar ${skor.ayet} ayet çevirdin. Kur'an'daki`
-      + ` ${KOK_SAYISI} kelime kökünün ${skor.kok} tanesini görmüş oldun.`;
+      + ` ${sayi(skor.kokToplam)} kökün ${skor.kok} tanesini görmüş oldun.`;
 
     const kart = await kartSkoru();
     el("skor-kart").hidden = !kart;
@@ -1322,7 +1324,7 @@ function morfolojiGoster(alanId, kok, lemma, vf) {
 
 const NADIR_USTEL = { orta: 0.5, zor: 1, cok_zor: 2 };
 
-let nadirFrekanslar = null;
+let kokFrekanslari = null;
 let nadirHavuzu = null;
 const nadirGosterilenler = new Set();
 
@@ -1340,17 +1342,17 @@ function nadirZorlukKaydet(deger) {
 
 let nadirZorluk = nadirZorlukYukle();
 
-async function nadirFrekansYukle() {
-  if (nadirFrekanslar) return nadirFrekanslar;
+async function kokFrekansYukle() {
+  if (kokFrekanslari) return kokFrekanslari;
   const cevap = await fetch("veri/kok-frekans.json");
   if (!cevap.ok) throw new Error("Kök frekans verisi bulunamadı.");
-  nadirFrekanslar = await cevap.json();
-  return nadirFrekanslar;
+  kokFrekanslari = await cevap.json();
+  return kokFrekanslari;
 }
 
 async function nadirHavuzuOlustur() {
   if (nadirHavuzu) return nadirHavuzu;
-  const frekans = await nadirFrekansYukle();
+  const frekans = await kokFrekansYukle();
   const dizin = await dizinYukle();
   const sureler = await Promise.all(dizin.map((s) => sureYukle(s.no)));
 
@@ -1627,14 +1629,14 @@ async function kurulumDurumuGuncelle() {
   if (!onbellek) { alan.className = ""; alan.textContent = ""; return; }
 
   const anahtarlar = await onbellek.keys();
-  // KABUK'ta 15 giriş ("./" ve "./index.html" ayrı sayılır) + 114 sure
-  // dosyası = 129. Eşik bir dosya AŞAĞIDA tutuluyor: veri dosyaları
+  // KABUK'ta 14 giriş ("./" ve "./index.html" ayrı sayılır) + 114 sure
+  // dosyası = 128. Eşik bir dosya AŞAĞIDA tutuluyor: veri dosyaları
   // tek tek ve hatayı yutarak ekleniyor, biri düşerse gösterge sonsuza
   // kadar "kuruluyor"da kalmasın. sw.js'in KABUK listesi değişirse
   // burası da güncellenmeli.
   // Kalıcı gösterge: mesaj kaçırılsa bile sayfa her açıldığında buradan
   // kontrol edilebilir, geçici bir bildirime güvenilmiyor.
-  const TOPLAM = 128;
+  const TOPLAM = 127;
   if (anahtarlar.length >= TOPLAM) {
     alan.className = "hazir";
     alan.textContent = "çevrimdışı hazır";

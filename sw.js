@@ -8,7 +8,7 @@
 // verir; sürüm başka bir dosyada dursaydı (önceki tasarım) bu satır
 // hiç değişmediği için güncelleme hiç tetiklenmezdi. Bu satırı elle
 // değiştirme; pwa_hazirla.py her çalıştığında üzerine yazar.
-const SURUM = "kuran-30ba9ab2ddaf";
+const SURUM = "kuran-59f49732be7c";
 
 const KABUK = [
   "./",
@@ -25,7 +25,6 @@ const KABUK = [
   "./yardim.css",
   "./veri/dizin.json",
   "./veri/kok-frekans.json",
-  "./veri/ayet-kokleri.json",
 ];
 
 const VERI = Array.from({ length: 114 }, (_, i) => `./veri/sure-${i + 1}.json`);

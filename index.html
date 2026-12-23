@@ -348,7 +348,7 @@
        güncellemeyi ona bakarak anlıyor. Karma, bu satırın üstüne
        gelince ipucu olarak görünür — sorun bildiren biri hangi yapıda
        olduğunu söyleyebilsin diye. -->
-  <p class="surum-satiri" id="surum-satiri">v1.2</p>
+  <p class="surum-satiri" id="surum-satiri">v1.3</p>
   <p>Aksaklık gördüğünde ya da yöntem hakkında bir fikrin olursa yaz:
      <a href="mailto:selchuk_hoo@yahoo.com">selchuk_hoo@yahoo.com</a></p>
 </footer>
@@ -358,37 +358,32 @@
   <p id="skor-yok" hidden>Henüz çeviri kaydetmemişsin. Bir ayet çevir,
     skor buradan görünmeye başlar.</p>
   <div id="skor-govde" hidden>
-    <!-- Kutu önce SORUYU söylüyor: sayılar ancak neyin cevabı olduğu
-         bilinince bir şey ifade ediyor. -->
-    <p class="skor-soru">Çevirdiğin ayetlerde gördüğün kelimelerle,
-      Kur'an'ın <strong>tamamının</strong> ne kadarını okuyabilirsin?</p>
-
+    <!-- Her sayı kendi sorusunun altında, açıklaması da hemen kendi
+         altında: "ilk sayı / alttaki sayı" diye konumla atıf yok. -->
+    <p class="skor-soru">Kur'an'daki kelimelerin ne kadarı sana tanıdık?</p>
     <p class="skor-satir skor-buyuk">
-      <strong id="skor-oran"></strong>
-      <span>hiç takılmadan</span>
-      <span class="skor-adet" id="skor-tam-adet"></span>
+      <strong id="skor-tanidik"></strong>
+      <span id="skor-tanidik-adet"></span>
     </p>
-    <p class="skor-satir">
-      <strong id="skor-ikinci-oran"></strong>
-      <span>en fazla 1 kelimeye takılarak</span>
-      <span class="skor-adet" id="skor-bir-adet"></span>
-    </p>
-    <p class="skor-satir">
-      <strong id="skor-ucuncu-oran"></strong>
-      <span>en fazla 2 kelimeye takılarak</span>
-      <span class="skor-adet" id="skor-iki-adet"></span>
-    </p>
+    <p class="ipucu">Çevirdiğin ayetlerde aynı kökten bir kelime gördüysen
+      tanıdık sayılır, yanlış çevirmiş olsan bile. Edat, zamir, özel ad
+      gibi kökü olmayan kelimeler hesaba katılmaz.</p>
 
-    <p class="ipucu" id="skor-gecmis"></p>
-    <p class="ipucu" id="skor-kart" hidden></p>
+    <p class="skor-soru">Çevirirken ne sıklıkta yanılıyorsun?</p>
+    <p class="skor-satir">
+      <strong id="skor-hata"></strong>
+      <span>hata, her 100 kelimede</span>
+    </p>
+    <p class="ipucu"><span id="skor-hata-adet"></span> Program yalnızca
+      kaydettiklerini sayar, fark etmediklerini bilemez.</p>
 
-    <p class="ipucu"><strong>Asıl ölçüt ilk sayı.</strong> O ayetleri
-      sözlüğe bakmadan okuyabilirsin. Alttaki ikisi
-      “okuyabiliyorum” değil “az kaldı” demek: iki bilinmeyen kelime
-      çoğu ayeti anlaşılmaz yapmaya yeter.</p>
-    <p class="ipucu">Skor, kelimeleri tanıyıp tanımadığını ölçer;
-      anlayıp anlamadığını değil. Dilbilgisi ve bağlam ölçülmüyor.
-      <a href="yardim.html">Ayrıntı kılavuzda.</a></p>
+    <div class="skor-ek">
+      <p class="ipucu" id="skor-gecmis"></p>
+      <p class="ipucu" id="skor-kart" hidden></p>
+      <p class="ipucu">Skor kelime sayar, anlamayı ölçmez: dilbilgisi ve
+        bağlam hesaba girmez.
+        <a href="yardim.html">Ayrıntı kılavuzda.</a></p>
+    </div>
   </div>
   <div class="satir">
     <button id="skor-kapat" type="button">Kapat</button>

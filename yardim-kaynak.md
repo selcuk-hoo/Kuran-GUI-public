@@ -427,98 +427,81 @@ dokunarak çıkarsın.
 
 ## 9. Skor
 
-Sağ üstteki `Skor` bağlantısı şunu söyler: **çalıştığın ayetlerde
-karşılaştığın kelimelerle, Kur'an'ın geri kalanının ne kadarını
-okuyabilirsin?**
+Sağ üstteki `Skor` bağlantısı iki soruya cevap verir. İkisi de
+ayetleri değil **kelimeleri** sayar.
 
-Nasıl hesaplandığını bir örnekle anlatmak en kolayı. Diyelim 100 ayet
-çevirdin. O ayetlerde toplam 321 farklı kök geçmiş oldu — kökün ne
-olduğu bölüm 5'te, kısaca kelime ailesi. Program şimdi Kur'an'ın
-**tamamını** tarar ve her ayet için sorar: bu ayetin bütün kelimeleri
-o 321 kökten mi geliyor? Cevabı "evet" olan 1.436 ayet çıkar. 6.236
-ayetin 1.436'sı, yani **%23**.
+### Kur'an'daki kelimelerin ne kadarı sana tanıdık?
 
-Dikkat: çevirdiğin 100 ayeti değil, **hiç açmadığın ayetleri** de
-sayar. Ölçtüğü şey "ne kadar çalıştın" değil, "çalıştıkların sana
-neyin kapısını açtı".
+Bir örnek: Kur'an'ı baştan okumaya başladın ve ilk 100 ayeti çevirdin.
+O ayetlerde 321 farklı kök geçti. (Kök, kısaca kelime ailesidir;
+ayrıntısı bölüm 5'te.) Bu 321 kökten gelen kelimeler yalnızca o 100
+ayette değil, kitabın her yerinde karşına çıkar. Program hepsini sayar:
+kökü olan 50.269 kelimenin 38.182 tanesi. Yani **%76**.
 
-### Üç sayı
+"Tanıdık" burada **görmüş olmak** demek. Bir ayeti çevirdiğinde içindeki
+bütün kökler tanıdık sayılır, yanlış çevirdiklerin de. Bu yüzden arka
+arkaya hatalı çeviriler yapsan bile bu sayı yükselir. Hatalarını
+"Çevirirken ne sıklıkta yanılıyorsun?" sorusunun altındaki sayı
+gösterir.
 
-Kutuda üç satır var, üçü de aynı soruyu farklı sıkılıkta soruyor:
+Başta çok hızlı yükselir, sonra yavaşlar:
 
-- **hiç takılmadan** — ayette tek bir bilinmeyen kelime bile yok.
-- **en fazla 1 kelimeye takılarak** — bir tanesi bilinmiyor.
-- **en fazla 2 kelimeye takılarak** — en çok iki tanesi bilinmiyor.
+| Çevrilen ayet | Görülen kök | Tanıdık kelime |
+|---|---|---|
+| 25 | 77 | %38 |
+| 100 | 321 | %76 |
+| 250 | 515 | %87 |
+| 500 | 702 | %92 |
+| 1000 | 916 | %96 |
 
-Her satırın sonunda o oranın kaç ayet ettiği de yazar.
+Sebebi, kelimelerin eşit dağılmaması. "Allah", "demek", "olmak", "Rab"
+gibi az sayıda kök metnin her yerinde geçer; en sık 100 kök, köklü
+kelimelerin %61'ini tek başına karşılar. Baştan okuyan biri ilk 100
+ayette bunların 94'ünü görmüş olur. Geriye kalanlar nadir köklerdir,
+her biri sayıyı ancak kıl payı oynatır.
 
-**Asıl ölçüt birincisidir**, o yüzden iri ve renkli. Onlar, sözlüğe
-bakmadan baştan sona okuyabileceğin ayetlerdir.
+**%90 ne demek, ne demek değil?** On kelimeden birinin kökü sana
+yabancı demek. Kısa bir ayette hiç takılmayabilirsin, uzun bir ayette
+iki üç kez takılırsın. "Kur'an'ın %90'ını anlıyorum" demek **değil**.
 
-Peki diğer ikisi neden var? Çünkü birincisi tek bir kelimeyi çok sert
-cezalandırıyor. Ayetlerin ortancası yalnızca 6 farklı kök içeriyor;
-yani bir kelime bilmemek ayetin tamamını düşürmeye yetiyor. 100 ayet
-çalışmış birinde **Kur'an'ın %30'u tam olarak tek bir kök yüzünden**
-sayılmıyor. Bu saklanacak değil, bilinecek bir şey: "az kaldı" demek.
+Kökü olmayan kelimeler (edat, zamir, özel ad gibi, metnin %35'i) hesaba
+katılmaz. Katılsaydı hiç ayet çevirmemiş biri bile %35 ile başlardı.
 
-| Çalışılan ayet | Hiç takılmadan | 1 kelime | 2 kelime |
-|---|---|---|---|
-| 100 | %23 | %53 | %75 |
-| 250 | %44 | %75 | %90 |
-| 500 | %61 | %87 | %96 |
-| 1000 | %77 | %95 | %99 |
+### Çevirirken ne sıklıkta yanılıyorsun?
 
-Üç sayı arasındaki mesafe de bilgidir. Başta açıktır (100 ayette
-%23 ↔ %53 ↔ %75): birkaç kök öğrenmek büyük sıçrama getirir.
-İlerledikçe kapanır (1000 ayette %77 ↔ %95 ↔ %99): artık iş tam
-okumaya kalmıştır.
+Çevirdiğin her 100 kelimede kaç hata kaydı düştüğün. 800 kelime çevirip
+40 hata kaydettiysen 5,0 çıkar. `Hata değil, mealler farklı söylemiş`
+diye işaretlediklerin sayılmaz. Dışa aktardığın `kuran-calisma.md`
+dosyasının başındaki "100 kelimede hata" da aynı sayıdır.
 
-### Alt iki sayıyı nasıl okumalı
+Azalması iyiye işarettir, ama dikkat: program çevirinin doğru olup
+olmadığını bilmez, yalnızca **senin kaydettiklerini** sayar. Kayıt
+düşmeyi bırakırsan bu sayı da düşer, üstelik hiçbir şey öğrenmemiş
+olursun. İki sayının birbirine karıştırılmaması da bundan: hata kaydı
+düşmek, tanıdık kelime oranını asla düşürmez.
 
-Onlar "okuyabiliyorum" demek **değil**, "az kaldı" demek. Özellikle
-üçüncüsü aldatıcıdır: 250 ayet çalışınca %90 çıkar ve kulağa
-"Kur'an'ın onda dokuzu" gibi gelir. Oysa ortanca ayet 6 kök
-içerdiğine göre iki bilinmeyen kelime, ayetin üçte biri demektir.
-Doğru okuması şu: *"bu ayetleri sözlükle okuyabilirim"* — *"bu
-ayetleri okuyabiliyorum"* değil.
+### Neden ayet değil de kelime sayılıyor?
 
-### Neden "bildiğin kelimelerin oranı" değil?
+Ayet saymak uzun ayetlere haksızlık ederdi. Üç kelimelik bir ayette
+bütün kelimeleri tanımak kolaydır; kırk kelimelik bir ayette
+kelimelerin çoğunu tanısan bile biri mutlaka yabancı çıkar. Aynı
+bilgiyle kısa ayetler "tamam", uzun ayetler "olmadı" görünürdü.
+Kelime sayınca ayetin uzunluğu sonucu etkilemez.
 
-Çünkü o sayı insanı kandırıyor. Kur'an'da 1.651 kök var ve dağılımları
-çok çarpık: en sık 500 kök, kökü olan kelimelerin %92'sini kaplıyor.
-"Neredeyse bitirdim" gibi duyuluyor. Ama o 500 kökle baştan sona
-okuyabileceğin ayet oranı yalnızca %59 — çünkü bilmediğin kelimeler
-metne dağılmış durumda ve tek bir tanesi ayetin tamamını düşürüyor.
-Skor, kandırmayan sayıyı gösterir.
+### Kutunun altındaki satırlar
 
-### Hata kaydı düşmek skoru düşürmez
-
-Bu bilerek böyle. Program senin çevirinin doğru olup olmadığını
-denetlemiyor; elinde yalnızca senin işaretlediğin hatalar var. Skor
-onlara baksaydı, hiç kayıt düşmeyen kişi en yüksek puanı alırdı —
-yani gösterge, programın kurmaya çalıştığı dürüstlüğü cezalandırırdı.
-Bu yüzden skora kendi beyanın karışmıyor.
-
-Kutuda buna ayrı bir satır var (hata kaydın varsa): kayıt düştüğün
-kökler içinde son kart sonucun "biliyordum" olanların sayısı. O
-**senin kendi değerlendirmen**, ölçüm değil; o yüzden ana sayıyla
-karıştırılmadan, ayrı yazılıyor.
+Kaç ayet çevirdiğin ve kaç farklı kök gördüğün yazar. Hata kaydın
+varsa bir satır daha çıkar: kayıt düştüğün kök ve kalıpların kaçında
+son kart sonucun "biliyordum" oldu. Bu **senin kendi
+değerlendirmen**, ölçüm değil.
 
 ### Skorun ölçmedikleri
 
-Bu sayılar kelimeleri tanıyıp tanımadığını ölçer, anlayıp anlamadığını
-değil. Ölçmediği en az üç şey var: dilbilgisi (aynı kök, farklı bab,
-bambaşka anlam — programın kendisi bunu öğretiyor), cümlenin nasıl
-kurulduğu, ve bağlam. Ayrıca "gördüğün kök"ü "bildiğin kök" sayıyor;
-bir ayeti çevirirken o kelimeyi yanlış anlamış olabilirsin.
-
-Yani skor bir **üst sınır**: "en iyi ihtimalle bu kadarını
-okuyabilirsin" der. "Kur'an'ı yüzde şu kadar anlıyorum" cümlesi bu
-sayıdan çıkmaz.
-
-Son bir ayrıntı: kökü olmayan kelimeler (edat, zamir, bağlaç — metnin
-%35'i) bilinmiş sayılır. Kapalı ve küçük bir kümedir, ilk haftalarda
-oturur.
+Skor kelimeleri sayar, anlamayı ölçmez. Dilbilgisini, cümlenin nasıl
+kurulduğunu ve bağlamı bilmez. Aynı kökün farklı babda bambaşka bir
+anlama gelebileceğini de hesaba katmaz: `نزل` kökünü "inmek" diye
+gördüysen `أَنزَلَ` ("indirmek") da tanıdık sayılır. Yani tanıdık kelime
+oranı bir **üst sınırdır**: gerçekten bildiğin, en çok bu kadardır.
 
 ## 10. Anki'ye aktarma
 

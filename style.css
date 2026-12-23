@@ -590,41 +590,30 @@ dialog h2 { margin-top: 0; }
 
 /* --- skor kutusu --- */
 
-/* Sayıların üstündeki soru: sayı ancak neyin cevabı olduğu bilinince
-   bir şey ifade ediyor, o yüzden ilk satır o. */
-.skor-soru {
-  margin: 0.2rem 0 0.9rem;
-  line-height: 1.5;
-}
+/* Soru, sayının üstünde: sayı ancak neyin cevabı olduğu bilinince bir
+   şey ifade ediyor. */
+.skor-soru { margin: 1.4rem 0 0.2rem; line-height: 1.4; }
+.skor-soru:first-of-type { margin-top: 0; }
 
-/* Üç satır da aynı kalıpta: yüzde · ne demek olduğu · kaç ayet. */
 .skor-satir {
-  margin: 0 0 0.35rem;
+  margin: 0;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0 0.5rem;
+  gap: 0 0.6rem;
 }
 
-.skor-satir strong {
-  font-size: 1.3rem;
-  color: var(--soluk);
-  min-width: 3.4rem;
-}
-
+.skor-satir strong { font-size: 1.6rem; line-height: 1.2; }
 .skor-satir span { color: var(--soluk); font-size: 0.9rem; }
 
-/* Ayet sayısı sağa yaslanmıyor, etiketin ardından satır içinde akıyor.
-   Sağa yaslıyken dar ekranda etiket sarınca sayı tek başına alt satırın
-   sağında öksüz kalıyordu. */
-.skor-adet { white-space: nowrap; }
-.skor-adet::before { content: "·"; margin-right: 0.45rem; }
+/* Tanıdık kelime oranı asıl sayı: iri ve vurgu renginde. */
+.skor-buyuk strong { font-size: 2.4rem; color: var(--vurgu); }
 
-/* İlk satır asıl ölçüt: iri ve vurgu renginde. */
-.skor-buyuk { margin-bottom: 0.6rem; }
-.skor-buyuk strong { font-size: 2.4rem; line-height: 1.1; color: var(--vurgu); }
-.skor-buyuk span { color: var(--metin); font-size: 0.95rem; }
-.skor-buyuk .skor-adet { color: var(--soluk); font-size: 0.9rem; }
+.skor-ek {
+  margin-top: 1.2rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--cizgi);
+}
 
 dialog textarea { width: 100%; font-family: ui-monospace, Menlo, monospace;
                   font-size: 0.8rem; }
